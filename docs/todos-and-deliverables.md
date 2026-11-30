@@ -62,11 +62,12 @@ usable without a receipt. Original images may contain embedded metadata.
 
 - [x] Document endpoint payloads, response and error formats, authentication,
   pagination, and examples, including multipart uploads.
-- [ ] Run the relevant automated tests and verify the setup instructions on a
+- [x] Run the relevant automated tests and verify the setup instructions on a
   clean environment.
-- [ ] Document production prerequisites, including HTTPS, backups, secrets,
-  and private storage; address account recovery, verification, deletion, and
-  export before public launch.
+- [x] Document production prerequisites, including HTTPS, backups, secrets,
+  and private storage.
+- [ ] Address account recovery, verification, deletion, and export before
+  public launch.
 
 **Deliverable:** An integration-ready backend and API documentation for the
 future Flutter app. Public launch readiness is a separate milestone.
