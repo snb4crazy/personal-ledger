@@ -7,6 +7,7 @@ the mobile app is not implemented yet.
 - [MVP and personal inventory plan](docs/product-and-api-plan.md)
 - [Todos and deliverables](docs/todos-and-deliverables.md)
 - [Inventory todos and deliverables](docs/inventory-deliverables.md)
+- [Flutter API integration guide](docs/flutter-api-guide.md)
 
 ## Local setup
 
