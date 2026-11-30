@@ -45,6 +45,28 @@ class ReceiptTest extends TestCase
         $this->getJson("/api/v1/expenses/$id")->assertJsonPath('data.has_receipt', false);
     }
 
+    public function test_multipart_expense_group_ids_have_the_same_types_as_subsequent_reads(): void
+    {
+        $user = User::firstOrFail();
+        $category = $user->categories()->create(['name' => 'Food']);
+        $context = $user->contexts()->create(['name' => 'Home']);
+
+        $created = $this->withHeader('Accept', 'application/json')->post('/api/v1/expenses', [
+            'amount' => '12.50',
+            'currency' => 'EUR',
+            'purchased_on' => '2026-11-30',
+            'category_id' => (string) $category->id,
+            'context_id' => (string) $context->id,
+            'receipt' => UploadedFile::fake()->image('receipt.png'),
+        ])->assertCreated();
+
+        $this->assertSame($category->id, $created->json('data.category_id'));
+        $this->assertSame($context->id, $created->json('data.context_id'));
+        $this->getJson('/api/v1/expenses/'.$created->json('data.id'))
+            ->assertJsonPath('data.category_id', $category->id)
+            ->assertJsonPath('data.context_id', $context->id);
+    }
+
     public function test_receipt_validation_ownership_and_expense_deletion(): void
     {
         $id = $this->postJson('/api/v1/expenses', [

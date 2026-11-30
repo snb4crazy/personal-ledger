@@ -10,6 +10,11 @@ class Expense extends Model
 
     protected function casts(): array
     {
-        return ['amount_minor' => 'integer', 'purchased_on' => 'date:Y-m-d'];
+        return [
+            'category_id' => 'integer',
+            'context_id' => 'integer',
+            'amount_minor' => 'integer',
+            'purchased_on' => 'date:Y-m-d',
+        ];
     }
 }

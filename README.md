@@ -99,6 +99,23 @@ not accept receipt files. Download uses `GET /expenses/{id}/receipt` and
 requires authentication. Only JPEG and PNG are accepted, and the original is
 stored unchanged; it may contain embedded metadata.
 
+For example, after setting `API_TOKEN` to a token in your shell:
+
+```sh
+curl --fail-with-body \
+  -H "Accept: application/json" \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -F "amount=12.50" \
+  -F "currency=EUR" \
+  -F "purchased_on=2026-11-30" \
+  -F "receipt=@/path/to/receipt.jpg" \
+  http://localhost:8000/api/v1/expenses
+```
+
+Omit `receipt` to submit JSON instead. Successful expense responses wrap the
+expense in `data`; validation failures return `422` with `message` and an
+`errors` object keyed by field name. Do not log or commit your token.
+
 Set `RECEIPT_MAX_SIZE_MB` in `.env` to the desired maximum in MiB (1024 KiB
 per MB); it defaults to 5. PHP's `upload_max_filesize` and `post_max_size`
 and any web-server request limits must also allow the configured size.
@@ -110,3 +127,28 @@ pending deletions and inspect logs for errors. Configure a scheduled cleanup
 and monitor failures in production. A simultaneous database failure and
 failure to discard a newly uploaded file is logged and requires operator
 cleanup. Back up the database and receipt storage together.
+
+## Production prerequisites
+
+This application has not been configured or verified for a particular hosting
+provider. Before deploying:
+
+- Set `APP_ENV=production` and `APP_DEBUG=false`, use HTTPS, and configure
+  `APP_URL` for the public origin. Generate an application key once, store it
+  securely, and preserve it across deploys. Never commit `.env` or secrets.
+- Configure and migrate a persistent production database. Protect and back up
+  both the database and `storage/app/receipts`; test restoration of both
+  together. The `receipts` disk is currently a private **local** disk and is
+  not selected by `FILESYSTEM_DISK`: its volume must persist across deploys
+  and be accessible to every application instance and cleanup process.
+- Make only `public/` web-accessible; do not serve receipt storage directly.
+  Configure PHP and the reverse proxy for the chosen receipt upload size.
+- Schedule `php artisan receipts:cleanup` using your process scheduler and
+  alert on failures. A nonzero exit indicates cleanup failed; inspect logs and
+  retry. Set up log monitoring and protect logs from unauthorized access.
+- Use a persistent shared cache if multiple instances need consistent
+  authentication rate limiting; configure trusted proxies correctly so the
+  per-IP limiter sees the real client IP. Restrict CORS to intended web origins
+  if a browser client is added.
+- Password recovery, email verification, account deletion, and data export
+  are not implemented. Assess and implement these before public launch.
