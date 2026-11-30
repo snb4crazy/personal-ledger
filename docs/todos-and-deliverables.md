@@ -96,7 +96,9 @@ remaining work are in [inventory todos and deliverables](inventory-deliverables.
   inclusive dates, entries, and totals by currency.
 - [x] Expose the report as HTML and PDF in the portal and JSON and PDF through
   authenticated API routes.
-- [ ] Consider expense-by-category, monthly income, and inventory-value
+- [x] Provide expense reports with date ranges, per-currency totals, category
+  and context breakdowns, and HTML, PDF, and JSON output.
+- [ ] Consider monthly income and inventory-value
   reports as separate future features; inventory values need careful handling
   of quantity and currency.
 
