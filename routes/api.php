@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\GroupingController;
 use App\Http\Controllers\Api\V1\InventoryItemController;
 use App\Http\Controllers\Api\V1\ReceiptController;
 use App\Http\Controllers\Api\V1\SideIncomeController;
+use App\Http\Controllers\Api\V1\SideIncomeReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -35,5 +36,8 @@ Route::prefix('v1')->group(function (): void {
 
         Route::apiResource('side-incomes', SideIncomeController::class)->parameters(['side-incomes' => 'id'])->names('api.side-incomes')->except('update');
         Route::patch('/side-incomes/{id}', [SideIncomeController::class, 'update']);
+
+        Route::get('/reports/side-incomes', [SideIncomeReportController::class, 'show']);
+        Route::get('/reports/side-incomes/pdf', [SideIncomeReportController::class, 'pdf']);
     });
 });
