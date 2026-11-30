@@ -30,7 +30,7 @@ class SessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('side-incomes.index'));
+        return redirect()->intended(route('portal'));
     }
 
     public function destroy(Request $request): RedirectResponse
