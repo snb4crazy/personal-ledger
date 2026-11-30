@@ -370,3 +370,51 @@ on or after `from`.
 The evidence URL is a reference only: the server never fetches it or reads
 email. The client should open links only after user action and use HTTPS.
 Avoid putting redemption codes or credentials in entries or logs.
+
+## Received side-income report
+
+Both routes require a bearer token and accept optional `from` and `to` query
+parameters in `YYYY-MM-DD` form. Missing `from` defaults to January 1 of the
+current year; missing `to` defaults to today, both in the server's configured
+timezone. Both bounds are inclusive, and `to` must be on or after `from`.
+Invalid dates or ranges return `422` with field errors.
+
+| Method and path | Success |
+| --- | --- |
+| `GET /reports/side-incomes` | `200` JSON report |
+| `GET /reports/side-incomes/pdf` | `200` downloadable `application/pdf` bytes |
+
+Example JSON response:
+
+```json
+{
+  "from": "2026-01-01",
+  "to": "2026-11-30",
+  "totals": {"EUR": "12.50"},
+  "entries": [
+    {
+      "id": 1,
+      "amount": "12.50",
+      "currency": "EUR",
+      "status": "received",
+      "type": "check",
+      "received_on": "2026-01-01",
+      "description": null,
+      "institution": null,
+      "evidence_url": null,
+      "notes": null,
+      "created_at": "2026-01-01T12:00:00.000000Z",
+      "updated_at": "2026-01-01T12:00:00.000000Z"
+    }
+  ]
+}
+```
+
+Only the authenticated user's **received** entries with a receipt date in
+range appear, ordered by receipt date and then ID ascending. All matches are
+returned, without pagination. Empty results use `entries: []` and `totals: {}`.
+Totals are exact decimal strings keyed by currency; there is no conversion or
+combined total. The report can contain sensitive notes and evidence links;
+store and share downloaded files carefully. It does not determine tax
+liability or a tax year. The browser portal at `/portal` offers the same
+report as HTML and PDF using session authentication.

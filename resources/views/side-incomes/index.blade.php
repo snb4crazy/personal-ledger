@@ -6,6 +6,7 @@
         <form method="post" action="{{ route('logout') }}">@csrf<button type="submit">Sign out</button></form>
     </header>
     @if (session('status'))<p role="status">{{ session('status') }}</p>@endif
+    <p><a href="{{ route('portal') }}">Portal</a> | <a href="{{ route('reports.side-incomes') }}">Income report</a></p>
     <p><a class="button" href="{{ route('side-incomes.create') }}">Add entry</a></p>
     <form class="panel" method="get" action="{{ route('side-incomes.index') }}">
         @if ($errors->any())<div class="error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif

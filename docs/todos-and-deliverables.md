@@ -88,6 +88,18 @@ starts.
 The inventory backend is separate from expense tracking. Its scope and
 remaining work are in [inventory todos and deliverables](inventory-deliverables.md).
 
+## 8. Side income and reporting
+
+- [x] Record expected and received side-income entries independently of
+  expenses and inventory.
+- [x] Provide a browser portal and a received-income report with configurable
+  inclusive dates, entries, and totals by currency.
+- [x] Expose the report as HTML and PDF in the portal and JSON and PDF through
+  authenticated API routes.
+- [ ] Consider expense-by-category, monthly income, and inventory-value
+  reports as separate future features; inventory values need careful handling
+  of quantity and currency.
+
 ## Explicitly out of scope for the expense MVP
 
 Image processing, OCR, automatic receipt parsing, offline sync, budgets,
