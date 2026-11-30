@@ -1,8 +1,8 @@
 # Receipt & Expense Tracker
 
 A Laravel 13 API for a future Flutter app. Authentication, expense tracking,
-receipt attachments, and independent personal inventory items are implemented;
-the mobile app is not implemented yet.
+receipt attachments, independent personal inventory, and side-income tracking
+are implemented; the mobile app is not implemented yet.
 
 - [MVP and personal inventory plan](docs/product-and-api-plan.md)
 - [Todos and deliverables](docs/todos-and-deliverables.md)
@@ -164,6 +164,24 @@ Creation returns `201`, deletion `204`, validation errors `422`, missing or
 invalid authentication `401`, and missing or other users' items `404`.
 Run `php artisan migrate` on existing installations to create the inventory
 table. Photos and links to expenses are not supported.
+
+## Side income
+
+The independent side-income ledger records expected and received checks, cash,
+gift cards, transfers, and other amounts. It does not determine whether an
+entry is taxable or calculate taxes. For the API contract, see the
+[Flutter integration guide](docs/flutter-api-guide.md#side-income).
+
+Run `php artisan migrate` after updating. Visit `/side-incomes` for a simple
+browser table with add, edit, delete, and filters. Sign in with an existing
+account; account registration currently uses `POST /api/v1/register`. The
+browser uses a session separate from mobile bearer tokens. Date filters apply
+to receipt dates and therefore exclude expected entries.
+
+Evidence links are HTTPS references only; the application does not access
+email or store attachments. Links and notes may contain sensitive personal
+information: use HTTPS and protect backups and access. Avoid storing gift-card
+redemption codes or secrets.
 
 ## Production prerequisites
 

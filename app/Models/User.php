@@ -39,6 +39,11 @@ class User extends Authenticatable
         return $this->hasMany(InventoryItem::class);
     }
 
+    public function sideIncomes(): HasMany
+    {
+        return $this->hasMany(SideIncome::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *
