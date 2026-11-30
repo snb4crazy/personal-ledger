@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Api\V1\InventoryItemController as InventoryApi;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\InventoryItemResource;
+use App\Services\InventoryMovement;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -39,9 +40,9 @@ class InventoryController extends Controller
         return view('inventory.form', ['item' => $item, 'values' => (new InventoryItemResource($item))->resolve($request)]);
     }
 
-    public function update(Request $request, string $id, InventoryApi $api): RedirectResponse
+    public function update(Request $request, string $id, InventoryApi $api, InventoryMovement $movement): RedirectResponse
     {
-        $api->update($request, $id);
+        $api->update($request, $id, $movement);
 
         return redirect()->route('web.inventory.index')->with('status', 'Item updated.');
     }
