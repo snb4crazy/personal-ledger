@@ -1,11 +1,13 @@
 # Receipt & Expense Tracker
 
-A Laravel 13 API for a future Flutter expense-tracking app. Authentication,
-expenses, categories, contexts, and receipt attachments are implemented; the
-mobile app and inventory features are not implemented yet.
+A Laravel 13 API for a future Flutter app. Authentication, expense tracking,
+receipt attachments, and independent personal inventory items are implemented;
+the mobile app is not implemented yet.
 
 - [MVP and personal inventory plan](docs/product-and-api-plan.md)
 - [Todos and deliverables](docs/todos-and-deliverables.md)
+- [Inventory todos and deliverables](docs/inventory-deliverables.md)
+- [Flutter API integration guide](docs/flutter-api-guide.md)
 
 ## Local setup
 
@@ -127,6 +129,38 @@ pending deletions and inspect logs for errors. Configure a scheduled cleanup
 and monitor failures in production. A simultaneous database failure and
 failure to discard a newly uploaded file is logged and requires operator
 cleanup. Back up the database and receipt storage together.
+
+## Inventory API
+
+Inventory uses the same bearer authentication but is independent of expenses,
+categories, contexts, and receipts. Routes are prefixed with `/api/v1`:
+
+| Method | Route | Result |
+| --- | --- | --- |
+| GET, POST | `/inventory/items` | List or create items. |
+| GET, PATCH, DELETE | `/inventory/items/{id}` | View, edit, or delete an item. |
+
+Create an item with JSON such as:
+
+```json
+{
+  "name": "Camera",
+  "description": "Mirrorless camera",
+  "location": "Office"
+}
+```
+
+`name` is required and limited to 255 characters. `description` and
+`location` are optional and nullable, with limits of 10,000 and 255
+characters respectively. PATCH accepts any subset of these fields; setting
+an optional field to `null` clears it. Responses wrap items in `data` and
+include `id`, these fields, `created_at`, and `updated_at`. Lists use `page`,
+15 items per page, sorted by descending ID, with `links` and `meta`.
+
+Creation returns `201`, deletion `204`, validation errors `422`, missing or
+invalid authentication `401`, and missing or other users' items `404`.
+Run `php artisan migrate` on existing installations to create the inventory
+table. Photos and links to expenses are not supported.
 
 ## Production prerequisites
 
