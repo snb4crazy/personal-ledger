@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class InventoryItemTest extends TestCase
@@ -107,5 +108,95 @@ class InventoryItemTest extends TestCase
         ])->json('data.id');
         $this->deleteJson("/api/v1/inventory/items/$item")->assertNoContent();
         $this->getJson("/api/v1/expenses/$expense")->assertOk()->assertJsonPath('data.amount', '20.00');
+    }
+
+    public function test_optional_details_and_per_unit_prices_round_trip_exactly(): void
+    {
+        $this->authenticate(User::factory()->create());
+        $response = $this->postJson('/api/v1/inventory/items', [
+            'name' => 'Camera', 'quantity' => 3,
+            'purchase_price' => '9999999999.99', 'purchase_currency' => 'EUR',
+            'current_value' => '0.00', 'current_value_currency' => 'USD',
+            'purchased_on' => '2025-01-31', 'warranty_expires_on' => '2027-01-31',
+            'condition' => 'Used', 'brand' => 'Example', 'model' => 'X1',
+            'serial_number' => 'ABC', 'notes' => 'Kept safe',
+        ])->assertCreated()
+            ->assertJsonPath('data.quantity', 3)
+            ->assertJsonPath('data.purchase_price', '9999999999.99')
+            ->assertJsonPath('data.current_value', '0.00');
+        $id = $response->json('data.id');
+        $this->getJson("/api/v1/inventory/items/$id")->assertOk()
+            ->assertJsonPath('data.purchase_currency', 'EUR')
+            ->assertJsonPath('data.current_value_currency', 'USD')
+            ->assertJsonPath('data.purchased_on', '2025-01-31')
+            ->assertJsonPath('data.warranty_expires_on', '2027-01-31')
+            ->assertJsonPath('data.condition', 'Used')
+            ->assertJsonPath('data.brand', 'Example')
+            ->assertJsonPath('data.model', 'X1')
+            ->assertJsonPath('data.serial_number', 'ABC')
+            ->assertJsonPath('data.notes', 'Kept safe');
+        $this->patchJson("/api/v1/inventory/items/$id", [
+            'purchase_price' => '1.23', 'current_value' => null, 'current_value_currency' => null,
+            'purchased_on' => null, 'notes' => null,
+        ])->assertOk()->assertJsonPath('data.purchase_price', '1.23')
+            ->assertJsonPath('data.purchase_currency', 'EUR')
+            ->assertJsonPath('data.current_value', null)
+            ->assertJsonPath('data.current_value_currency', null)
+            ->assertJsonPath('data.purchased_on', null)
+            ->assertJsonPath('data.notes', null);
+        $this->getJson('/api/v1/inventory/items')->assertJsonPath('data.0.purchase_price', '1.23');
+    }
+
+    public function test_quantity_and_price_currency_pairs_are_validated_on_create_and_patch(): void
+    {
+        $this->authenticate(User::factory()->create());
+        $id = $this->postJson('/api/v1/inventory/items', ['name' => 'Book'])
+            ->assertCreated()->assertJsonPath('data.quantity', 1)
+            ->assertJsonPath('data.purchase_price', null)->json('data.id');
+        $this->postJson('/api/v1/inventory/items', [
+            'name' => 'Invalid', 'quantity' => 0, 'purchase_price' => '1.00',
+            'current_value_currency' => 'EUR', 'purchased_on' => '2026-02-30',
+            'warranty_expires_on' => 'bad', 'brand' => str_repeat('x', 256),
+            'notes' => str_repeat('x', 10001),
+        ])->assertUnprocessable()->assertJsonValidationErrors([
+            'quantity', 'purchase_currency', 'current_value', 'purchased_on',
+            'warranty_expires_on', 'brand', 'notes',
+        ]);
+        foreach (['-1.00', '1', '1.001', '10000000000.00', '01.00'] as $amount) {
+            $this->patchJson("/api/v1/inventory/items/$id", [
+                'purchase_price' => $amount, 'purchase_currency' => 'EUR',
+            ])->assertUnprocessable()->assertJsonValidationErrors('purchase_price');
+        }
+        $this->patchJson("/api/v1/inventory/items/$id", ['purchase_price' => '1.00'])
+            ->assertUnprocessable()->assertJsonValidationErrors('purchase_currency');
+        $this->patchJson("/api/v1/inventory/items/$id", ['purchase_price' => '1.00', 'purchase_currency' => 'EUR'])
+            ->assertOk();
+        $this->patchJson("/api/v1/inventory/items/$id", ['purchase_currency' => null])
+            ->assertUnprocessable()->assertJsonValidationErrors('purchase_currency');
+        $this->patchJson("/api/v1/inventory/items/$id", ['purchase_price' => null])
+            ->assertUnprocessable()->assertJsonValidationErrors('purchase_price');
+        $this->patchJson("/api/v1/inventory/items/$id", ['purchase_currency' => 'JPY'])
+            ->assertUnprocessable()->assertJsonValidationErrors('purchase_currency');
+        $this->patchJson("/api/v1/inventory/items/$id", ['purchase_price' => null, 'purchase_currency' => null])
+            ->assertOk()->assertJsonPath('data.purchase_price', null);
+        $this->patchJson("/api/v1/inventory/items/$id", ['quantity' => null])
+            ->assertUnprocessable()->assertJsonValidationErrors('quantity');
+    }
+
+    public function test_migration_preserves_existing_items_and_defaults_quantity(): void
+    {
+        $migration = require database_path('migrations/2026_11_30_210000_add_details_to_inventory_items_table.php');
+        $migration->down();
+        $user = User::factory()->create();
+        $id = DB::table('inventory_items')->insertGetId([
+            'user_id' => $user->id, 'name' => 'Existing item',
+        ]);
+        $migration->up();
+
+        $this->authenticate($user);
+        $this->getJson("/api/v1/inventory/items/$id")->assertOk()
+            ->assertJsonPath('data.name', 'Existing item')
+            ->assertJsonPath('data.quantity', 1)
+            ->assertJsonPath('data.purchase_price', null);
     }
 }

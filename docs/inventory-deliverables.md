@@ -6,8 +6,10 @@ are required or linked to an item.
 
 ## Backend MVP
 
-- [x] Define items with a required name and optional description and free-text
-  location, without photos.
+- [x] Define items with a required name, quantity, optional descriptions,
+  location, per-unit purchase price and current value with separate
+  currencies, purchase and warranty dates, condition, brand, model, serial
+  number, and notes, without photos.
 - [x] Create a dedicated inventory table and authenticated API for creating,
   listing, viewing, editing, and deleting items.
 - [x] Scope every item to its owner, validate input, and paginate lists.
@@ -27,7 +29,7 @@ authenticated API.
 
 ## Deferred decisions
 
-Search, structured locations, inventory categories, quantities, photos,
-purchase information, warranties, and sharing are not part of this MVP.
+Search, structured locations, inventory categories, photos, and sharing are
+not part of this MVP.
 Any future relationship to expenses requires a separate product decision;
 there is no linkage in the current data model or API.

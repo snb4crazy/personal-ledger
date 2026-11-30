@@ -134,10 +134,12 @@ and `422` with field errors for validation failures.
 
 ## Stage 2: Personal Inventory Tracker
 
-Inventory items have an owner, name, optional description, optional free-text
-location, and timestamps. Inventory shares authentication with expenses but
-has its own data and API; it has no relationship to expenses or receipts.
-Photos, inventory categories, and structured locations are not included.
+Inventory items have an owner, name, quantity, and optional description,
+free-text location, purchase price and current value per unit, purchase date,
+condition, brand, model, serial number, warranty expiration, and notes.
+Inventory shares authentication with expenses but has its own data and API;
+it has no relationship to expenses or receipts. Photos, inventory categories,
+and structured locations are not included.
 
 See [inventory deliverables](inventory-deliverables.md) for the API milestone
 and deferred decisions. Any future integration with purchases is a separate

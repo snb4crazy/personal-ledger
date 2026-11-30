@@ -150,12 +150,15 @@ Create an item with JSON such as:
 }
 ```
 
-`name` is required and limited to 255 characters. `description` and
-`location` are optional and nullable, with limits of 10,000 and 255
-characters respectively. PATCH accepts any subset of these fields; setting
-an optional field to `null` clears it. Responses wrap items in `data` and
-include `id`, these fields, `created_at`, and `updated_at`. Lists use `page`,
-15 items per page, sorted by descending ID, with `links` and `meta`.
+`name` is required. Items also support quantity, per-unit purchase price and
+current value with separate currencies, purchase and warranty dates, condition,
+brand, model, serial number, notes, description, and free-text location.
+Quantity defaults to 1; other details are optional. PATCH accepts a subset of
+fields; optional values can be cleared with `null`. Prices and their
+currencies must both be set or both be null. See the
+[Flutter API guide](docs/flutter-api-guide.md#personal-inventory) for field
+limits and examples. Lists use `page`, 15 items per page, sorted by descending
+ID, with `links` and `meta`.
 
 Creation returns `201`, deletion `204`, validation errors `422`, missing or
 invalid authentication `401`, and missing or other users' items `404`.
