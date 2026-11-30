@@ -1,7 +1,7 @@
 # Todos and deliverables
 
-**Status:** The Laravel expense API and receipt attachments are implemented.
-Flutter and inventory remain to be built. See the
+**Status:** The Laravel expense and inventory APIs are implemented.
+Flutter remains to be built. See the
 [product and API plan](product-and-api-plan.md) for rules and endpoints.
 
 ## 1. Settle the smallest useful scope
@@ -83,15 +83,10 @@ future Flutter app. Public launch readiness is a separate milestone.
 offline behavior, and release distribution can be decided when this work
 starts.
 
-## 7. Later: personal inventory
+## 7. Personal inventory
 
-- [ ] Define a minimal inventory item and whether it needs a location or photo.
-- [ ] Decide how items relate to purchases and receipts; preserve the ability
-  to track an item without an expense.
-- [ ] Plan and implement inventory only after the expense workflow is useful.
-
-**Deliverable:** A separately scoped inventory feature; its API and data
-model are not required for the expense MVP.
+The inventory backend is separate from expense tracking. Its scope and
+remaining work are in [inventory todos and deliverables](inventory-deliverables.md).
 
 ## Explicitly out of scope for the expense MVP
 

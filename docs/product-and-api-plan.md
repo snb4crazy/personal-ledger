@@ -1,7 +1,7 @@
 # Receipt & Expense Tracker: product and API plan
 
-**Status:** The Laravel expense API and receipt attachments are implemented.
-Flutter, inventory, and public-launch features are not implemented.
+**Status:** The Laravel expense and inventory APIs are implemented.
+Flutter and public-launch features are not implemented.
 
 ## Direction
 
@@ -134,22 +134,14 @@ and `422` with field errors for validation failures.
 
 ## Stage 2: Personal Inventory Tracker
 
-Add inventory only after the expense flow is stable. A first inventory item
-could have an owner, name, optional description, optional location, optional
-photo, and timestamps. Inventory categories and locations should be separate
-from expense categories unless a later product decision establishes a shared
-taxonomy.
+Inventory items have an owner, name, optional description, optional free-text
+location, and timestamps. Inventory shares authentication with expenses but
+has its own data and API; it has no relationship to expenses or receipts.
+Photos, inventory categories, and structured locations are not included.
 
-An item may optionally link to one or more expenses, and an expense may relate
-to multiple items. A separately modeled association can support both cases
-without treating a receipt or an expense as the item itself. Decide whether
-to track allocated purchase prices, warranties, serial numbers, or quantities
-when defining stage 2; none are required in the stage 1 schema.
-
-Proposed future capabilities include searching inventory, tracking item
-locations, and attaching purchase evidence. Warranty reminders, valuation,
-insurance exports, barcode scanning, and multi-user sharing can be evaluated
-later rather than being built into the MVP.
+See [inventory deliverables](inventory-deliverables.md) for the API milestone
+and deferred decisions. Any future integration with purchases is a separate
+product decision.
 
 ## Decisions to confirm before implementation
 
