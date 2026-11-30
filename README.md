@@ -206,6 +206,15 @@ PDFs and JSON can contain sensitive notes and evidence links; store and share
 them carefully. These reports load the full matching period into memory, so
 use a narrower date range for large datasets.
 
+The expense report uses the same default and inclusive date range, listing all
+matching expenses with totals by currency and separate breakdowns by category
+and context. Expenses without a category or context appear as unassigned.
+Grouping names reflect their current names. Currencies are not converted.
+The portal offers HTML and PDF; authenticated API clients can request JSON
+or PDF as described in the [Flutter guide](docs/flutter-api-guide.md#expense-report).
+Reports include potentially sensitive notes and load the full matching period
+into memory; protect downloads and use narrower date ranges for large datasets.
+
 ## Production prerequisites
 
 This application has not been configured or verified for a particular hosting

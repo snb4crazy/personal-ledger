@@ -418,3 +418,53 @@ combined total. The report can contain sensitive notes and evidence links;
 store and share downloaded files carefully. It does not determine tax
 liability or a tax year. The browser portal at `/portal` offers the same
 report as HTML and PDF using session authentication.
+
+## Expense report
+
+Both routes require a bearer token. Optional `from` and `to` use inclusive
+purchase dates in `YYYY-MM-DD` form. Missing `from` defaults to January 1 of
+the current year and missing `to` to today in the server timezone. Invalid,
+empty, or reversed dates return `422`, including when one date defaults.
+
+| Method and path | Success |
+| --- | --- |
+| `GET /reports/expenses` | `200` JSON report |
+| `GET /reports/expenses/pdf` | `200` downloadable `application/pdf` bytes |
+
+Example JSON response (entry fields follow the expense API):
+
+```json
+{
+  "from": "2026-01-01",
+  "to": "2026-11-30",
+  "totals": {"EUR": "12.50"},
+  "by_category": [{"id": 1, "name": "Food", "totals": {"EUR": "12.50"}}],
+  "by_context": [{"id": null, "name": null, "totals": {"EUR": "12.50"}}],
+  "entries": [
+    {
+      "id": 1,
+      "category_id": 1,
+      "context_id": null,
+      "amount": "12.50",
+      "currency": "EUR",
+      "purchased_on": "2026-01-01",
+      "note": null,
+      "has_receipt": false,
+      "created_at": "2026-01-01T12:00:00.000000Z",
+      "updated_at": "2026-01-01T12:00:00.000000Z"
+    }
+  ]
+}
+```
+
+Only the authenticated user's expenses in range appear, ordered by purchase
+date and ID ascending, with all matches returned without pagination.
+`totals` is an object of exact decimal strings keyed by currency; currencies
+are not converted. Each breakdown is a separate array grouped by ID with
+current group name and currency totals. Null ID and name represent unassigned
+expenses. Both breakdowns include every expense, so they should not be added
+together. Empty results use `totals: {}` and empty arrays. The response and
+PDF are private and marked `no-store`; reports may contain sensitive notes.
+They load the full period into memory, so use narrower ranges for large
+datasets. The session-authenticated portal offers the same report as HTML
+and PDF.
