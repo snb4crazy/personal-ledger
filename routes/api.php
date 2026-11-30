@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\ExpenseReportController;
 use App\Http\Controllers\Api\V1\GroupingController;
 use App\Http\Controllers\Api\V1\InventoryItemController;
+use App\Http\Controllers\Api\V1\InventoryMoveController;
+use App\Http\Controllers\Api\V1\InventoryMoveReportController;
 use App\Http\Controllers\Api\V1\ReceiptController;
 use App\Http\Controllers\Api\V1\SideIncomeController;
 use App\Http\Controllers\Api\V1\SideIncomeReportController;
@@ -34,6 +36,8 @@ Route::prefix('v1')->group(function (): void {
 
         Route::apiResource('inventory/items', InventoryItemController::class)->parameters(['items' => 'id'])->except('update');
         Route::patch('/inventory/items/{id}', [InventoryItemController::class, 'update']);
+        Route::post('/inventory/items/{id}/moves', [InventoryMoveController::class, 'store']);
+        Route::get('/inventory/moves', [InventoryMoveController::class, 'index']);
 
         Route::apiResource('side-incomes', SideIncomeController::class)->parameters(['side-incomes' => 'id'])->names('api.side-incomes')->except('update');
         Route::patch('/side-incomes/{id}', [SideIncomeController::class, 'update']);
@@ -42,5 +46,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/reports/side-incomes/pdf', [SideIncomeReportController::class, 'pdf']);
         Route::get('/reports/expenses', [ExpenseReportController::class, 'show']);
         Route::get('/reports/expenses/pdf', [ExpenseReportController::class, 'pdf']);
+        Route::get('/reports/inventory-moves', [InventoryMoveReportController::class, 'show']);
+        Route::get('/reports/inventory-moves/pdf', [InventoryMoveReportController::class, 'pdf']);
     });
 });

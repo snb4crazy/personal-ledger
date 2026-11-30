@@ -165,6 +165,32 @@ invalid authentication `401`, and missing or other users' items `404`.
 Run `php artisan migrate` on existing installations to create the inventory
 table. Photos and links to expenses are not supported.
 
+### Moving inventory
+
+In the portal's inventory list, select **Move** to choose a quantity and a
+destination. A full move changes the existing item's location; a partial move
+reduces its quantity and creates a separate item at the destination with the
+same details, including any serial number and per-unit prices. Items are not
+automatically merged. Leave the destination empty to mark it unassigned.
+Review the copied details if individual units differ.
+
+The **Move history** page records each move and location changes made through
+item editing, including the quantity after an edit. History remains available
+when items are deleted, but it is not a complete audit of quantity or other
+edits. Earlier changes made before this feature cannot be reconstructed.
+Locations remain free text. Run `php artisan migrate` on existing installations
+to create the move history table. See the [Flutter guide](docs/flutter-api-guide.md#moving-inventory)
+for the mobile endpoints and response format.
+
+The inventory movement report is available from the portal, inventory list,
+and move history. It filters recorded movements by inclusive dates, exact item
+name and origin/destination snapshots, unassigned locations, and method.
+The report includes movement counts and units moved across events; moving the
+same units twice counts twice. It is not a current stock or valuation report.
+HTML and PDF are available in the portal, and authenticated API clients can
+request JSON and PDF. Reports load the complete matching period into memory;
+use narrower ranges for large histories and protect downloaded reports.
+
 ## Side income
 
 The independent side-income ledger records expected and received checks, cash,

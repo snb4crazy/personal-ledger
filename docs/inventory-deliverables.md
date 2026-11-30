@@ -28,6 +28,25 @@ authenticated API.
 
 **Deliverable:** Basic inventory management from the authenticated portal.
 
+## Item moves
+
+- [x] Move all or part of an item to another free-text location or to an
+  unassigned location, with partial moves creating a separate item.
+- [x] Record and display move history, including location edits, with
+  authenticated browser and API access.
+
+**Deliverable:** Current locations and an owner-scoped movement history.
+History starts with this feature and is not a complete inventory audit.
+
+## Movement reporting
+
+- [x] Report movement history for an inclusive recorded-date range with
+  optional item, location, and method filters.
+- [x] Provide HTML and PDF in the portal and JSON and PDF through the API.
+
+**Deliverable:** A filtered history report with movement counts and units
+moved across events, not a current inventory balance or valuation.
+
 ## Future mobile client
 
 - [ ] Provide inventory item list, detail, creation, editing, and deletion.
@@ -37,7 +56,7 @@ authenticated API.
 
 ## Deferred decisions
 
-Search, structured locations, inventory categories, photos, and sharing are
-not part of this MVP.
+Search, structured locations, automatic merging of split items, inventory
+categories, photos, and sharing are not part of this MVP.
 Any future relationship to expenses requires a separate product decision;
 there is no linkage in the current data model or API.

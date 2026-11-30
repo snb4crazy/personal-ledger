@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\InventoryItemResource;
 use App\Models\InventoryItem;
+use App\Services\InventoryMovement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -36,11 +37,15 @@ class InventoryItemController extends Controller
         return new InventoryItemResource($request->user()->inventoryItems()->findOrFail($id));
     }
 
-    public function update(Request $request, string $id): InventoryItemResource
+    public function update(Request $request, string $id, InventoryMovement $movement): InventoryItemResource
     {
-        $item = DB::transaction(function () use ($request, $id): InventoryItem {
+        $item = DB::transaction(function () use ($request, $id, $movement): InventoryItem {
             $item = $request->user()->inventoryItems()->lockForUpdate()->findOrFail($id);
+            $from = $item->location;
             $item->update($this->validatedData($request, $item));
+            if ($from !== $item->location) {
+                $movement->record($request->user(), $item, $item, $item->quantity, $from, $item->location, 'edit');
+            }
 
             return $item;
         });
