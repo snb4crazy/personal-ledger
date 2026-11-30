@@ -100,6 +100,15 @@ remaining work are in [inventory todos and deliverables](inventory-deliverables.
   reports as separate future features; inventory values need careful handling
   of quantity and currency.
 
+## 9. Expense and inventory browser portal
+
+- [x] Provide expense management with category, context, date filters, and
+  original receipt upload, download, replacement, and removal.
+- [x] Provide category and context management and independent inventory
+  management using the existing browser login.
+
+**Deliverable:** Basic authenticated browser workflows alongside side income.
+
 ## Explicitly out of scope for the expense MVP
 
 Image processing, OCR, automatic receipt parsing, offline sync, budgets,
