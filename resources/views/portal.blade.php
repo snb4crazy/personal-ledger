@@ -7,7 +7,7 @@
     </header>
     <section class="panel">
         <h2>Expenses</h2>
-        <p><a href="{{ route('web.expenses.index') }}">Manage expenses</a> | <a href="{{ route('web.groups.index', 'categories') }}">Categories</a> | <a href="{{ route('web.groups.index', 'contexts') }}">Contexts</a></p>
+        <p><a href="{{ route('web.expenses.index') }}">Manage expenses</a> | <a href="{{ route('reports.expenses') }}">Expense report</a> | <a href="{{ route('web.groups.index', 'categories') }}">Categories</a> | <a href="{{ route('web.groups.index', 'contexts') }}">Contexts</a></p>
     </section>
     <section class="panel">
         <h2>Personal inventory</h2>

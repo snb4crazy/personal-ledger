@@ -2,7 +2,7 @@
 @section('title', 'Expenses')
 @section('content')
     <h1>Expenses</h1>
-    <p><a href="{{ route('portal') }}">Portal</a> | <a href="{{ route('web.groups.index', 'categories') }}">Categories</a> | <a href="{{ route('web.groups.index', 'contexts') }}">Contexts</a></p>
+    <p><a href="{{ route('portal') }}">Portal</a> | <a href="{{ route('reports.expenses') }}">Expense report</a> | <a href="{{ route('web.groups.index', 'categories') }}">Categories</a> | <a href="{{ route('web.groups.index', 'contexts') }}">Contexts</a></p>
     @if (session('status'))<p role="status">{{ session('status') }}</p>@endif
     <p><a class="button" href="{{ route('web.expenses.create') }}">Add expense</a></p>
     @if ($errors->any())<div class="panel error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
