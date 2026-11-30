@@ -17,17 +17,18 @@
     @forelse ($totals as $currency => $amount)<p>{{ $currency }} {{ $amount }}</p>
     @empty<p>No received income for this period.</p>@endforelse
     <h2>Entries ({{ $entries->count() }})</h2>
-    <table>
-        <thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Institution</th><th>Description</th><th>Notes</th><th>Evidence URL</th></tr></thead>
-        <tbody>
-        @forelse ($entries as $entry)
-            <tr>
-                <td>{{ $entry->received_on->format('Y-m-d') }}</td><td>{{ $entry->type }}</td>
-                <td>{{ $entry->amount() }} {{ $entry->currency }}</td><td>{{ $entry->institution }}</td>
-                <td>{{ $entry->description }}</td><td>{{ $entry->notes }}</td><td>{{ $entry->evidence_url }}</td>
-            </tr>
-        @empty<tr><td colspan="7">No entries for this period.</td></tr>@endforelse
-        </tbody>
-    </table>
+    @forelse ($entries as $entry)
+        <div style="word-wrap: break-word;">
+            <p><strong>Date received:</strong> {{ $entry->received_on->format('Y-m-d') }}
+                <strong>Type:</strong> {{ $entry->type }}
+                <strong>Amount:</strong> {{ $entry->amount() }} {{ $entry->currency }}</p>
+            <p><strong>Institution:</strong> {{ $entry->institution }}</p>
+            <p><strong>Description:</strong> {{ $entry->description }}</p>
+            <p><strong>Notes:</strong> {{ $entry->notes }}</p>
+            <p><strong>Evidence URL:</strong> {{ $entry->evidence_url }}</p>
+        </div>
+    @empty
+        <p>No entries for this period.</p>
+    @endforelse
 </body>
 </html>
