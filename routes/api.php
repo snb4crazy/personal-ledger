@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ExpenseController;
 use App\Http\Controllers\Api\V1\GroupingController;
+use App\Http\Controllers\Api\V1\InventoryItemController;
 use App\Http\Controllers\Api\V1\ReceiptController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,5 +28,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/expenses/{id}/receipt', [ReceiptController::class, 'show']);
         Route::post('/expenses/{id}/receipt', [ReceiptController::class, 'store']);
         Route::delete('/expenses/{id}/receipt', [ReceiptController::class, 'destroy']);
+
+        Route::apiResource('inventory/items', InventoryItemController::class)->parameters(['items' => 'id'])->except('update');
+        Route::patch('/inventory/items/{id}', [InventoryItemController::class, 'update']);
     });
 });
