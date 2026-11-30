@@ -20,6 +20,14 @@ are required or linked to an item.
 **Deliverable:** A standalone inventory backend accessible through the existing
 authenticated API.
 
+## Browser portal
+
+- [x] Provide a paginated item list and forms to create, view, edit, and delete
+  inventory items using the existing account.
+- [x] Keep inventory independent from expense categories, contexts, and receipts.
+
+**Deliverable:** Basic inventory management from the authenticated portal.
+
 ## Future mobile client
 
 - [ ] Provide inventory item list, detail, creation, editing, and deletion.

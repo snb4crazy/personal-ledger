@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') - Side income</title>
+    <title>@yield('title') - Personal tracker</title>
     <style>
         body { font: 16px system-ui, sans-serif; color: #17212b; background: #f3f5f8; margin: 0; }
         main { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }

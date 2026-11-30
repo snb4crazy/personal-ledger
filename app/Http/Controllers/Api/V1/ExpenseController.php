@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ExpenseResource;
+use App\Services\ExpenseListing;
 use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,30 +16,9 @@ use Throwable;
 
 class ExpenseController extends Controller
 {
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request, ExpenseListing $listing): AnonymousResourceCollection
     {
-        $filters = $request->validate([
-            'category_id' => ['sometimes', 'integer', 'min:1'],
-            'context_id' => ['sometimes', 'integer', 'min:1'],
-            'from' => ['sometimes', 'date_format:Y-m-d'],
-            'to' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:from'],
-            'page' => ['sometimes', 'integer', 'min:1'],
-        ]);
-
-        $query = $request->user()->expenses();
-        foreach (['category_id', 'context_id'] as $field) {
-            if (isset($filters[$field])) {
-                $query->where($field, $filters[$field]);
-            }
-        }
-        if (isset($filters['from'])) {
-            $query->whereDate('purchased_on', '>=', $filters['from']);
-        }
-        if (isset($filters['to'])) {
-            $query->whereDate('purchased_on', '<=', $filters['to']);
-        }
-
-        return ExpenseResource::collection($query->orderByDesc('purchased_on')->orderByDesc('id')->paginate(15)->withQueryString());
+        return ExpenseResource::collection($listing->paginate($request, $request->user()));
     }
 
     public function store(Request $request, ReceiptStorage $storage): ExpenseResource
