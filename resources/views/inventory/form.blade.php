@@ -3,6 +3,7 @@
 @section('content')
     <h1>{{ $item ? 'Edit inventory item' : 'Add inventory item' }}</h1>
     <p><a href="{{ route('web.inventory.index') }}">Back to inventory</a></p>
+    @if ($item)<p><a href="{{ route('web.inventory.moves.create', $item->id) }}">Move all or part of this item</a></p>@endif
     @if ($errors->any())<div class="panel error" role="alert"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
     <form class="panel" method="post" action="{{ $item ? route('web.inventory.update', $item->id) : route('web.inventory.store') }}">
         @csrf @if ($item) @method('PATCH') @endif

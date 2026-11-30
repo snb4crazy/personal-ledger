@@ -11,7 +11,7 @@
     </section>
     <section class="panel">
         <h2>Personal inventory</h2>
-        <p><a href="{{ route('web.inventory.index') }}">Manage inventory</a></p>
+        <p><a href="{{ route('web.inventory.index') }}">Manage inventory</a> | <a href="{{ route('reports.inventory-moves') }}">Inventory movement report</a></p>
     </section>
     <section class="panel">
         <h2>Side income</h2>
