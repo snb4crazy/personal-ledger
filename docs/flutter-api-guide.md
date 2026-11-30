@@ -309,3 +309,64 @@ Example response:
   }
 }
 ```
+
+## Side income
+
+Side income is a separate, user-owned ledger; it has no relationship to
+expenses or inventory. It records entries for later review and does **not**
+classify tax liability, determine a tax year, convert currencies, or calculate
+taxes. A gift card's recorded amount is its stated value, not necessarily
+taxable income. Consult applicable tax guidance when using these records.
+
+| Method and path | Request and behavior | Success |
+| --- | --- | --- |
+| `GET /side-incomes` | List owned entries; optional filters below. | `200`, paginated `data` array |
+| `POST /side-incomes` | Create an entry from JSON. | `201` with `data` object |
+| `GET /side-incomes/{id}` | View an owned entry. | `200` with `data` object |
+| `PATCH /side-incomes/{id}` | Update a subset of fields in JSON. | `200` with `data` object |
+| `DELETE /side-incomes/{id}` | Delete an entry. | `204`, no body |
+
+| Field | Type and rules |
+| --- | --- |
+| `amount` | Required on creation; decimal string from `0.01` to `9999999999.99`, exactly two decimal places. |
+| `currency` | Required on creation: `EUR`, `USD`, `GBP`, `UAH`, or `PLN`. |
+| `status` | Required on creation: `expected` or `received`. |
+| `type` | Required on creation: `cash`, `check`, `gift_card`, `bank_transfer`, or `other`. |
+| `received_on` | Calendar date `YYYY-MM-DD`; required for `received`, must be null or omitted for `expected`. |
+| `description`, `notes` | Optional nullable strings up to 10,000 characters. |
+| `institution` | Optional nullable payer or institution name, up to 255 characters. |
+| `evidence_url` | Optional nullable HTTPS URL, up to 2048 characters; for example, a link to an email. |
+
+On PATCH, omitted fields retain their values; nullable fields may be cleared
+with `null`. When changing from expected to received, supply `received_on` in
+the same request. When changing back to expected, clear `received_on` in the
+same request. The server stores money as integer minor units; do not use
+floating-point amounts or add values across currencies.
+
+Example creation:
+
+```json
+{
+  "amount": "25.00",
+  "currency": "USD",
+  "status": "received",
+  "type": "gift_card",
+  "received_on": "2026-11-30",
+  "description": "Survey reward",
+  "institution": "Example",
+  "evidence_url": "https://mail.example.com/message/123",
+  "notes": null
+}
+```
+
+The `data` response includes `id`, all fields above, `created_at`, and
+`updated_at`; `amount` is returned as a decimal string. Each list page holds
+15 entries ordered by ID descending. `page` is a positive integer; optional
+`status`, `currency`, `from`, and `to` filters are combined. Date bounds are
+inclusive receipt dates (`YYYY-MM-DD`); date filters exclude expected entries
+because they have no receipt date. When both dates are supplied, `to` must be
+on or after `from`.
+
+The evidence URL is a reference only: the server never fetches it or reads
+email. The client should open links only after user action and use HTTPS.
+Avoid putting redemption codes or credentials in entries or logs.
