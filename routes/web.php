@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\ExpenseController;
+use App\Http\Controllers\Web\ExpenseReportController;
 use App\Http\Controllers\Web\GroupingController;
 use App\Http\Controllers\Web\InventoryController;
 use App\Http\Controllers\Web\SessionController;
@@ -20,6 +21,8 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::view('/portal', 'portal')->name('portal');
+    Route::get('/reports/expenses', [ExpenseReportController::class, 'show'])->name('reports.expenses');
+    Route::get('/reports/expenses/pdf', [ExpenseReportController::class, 'pdf'])->name('reports.expenses.pdf');
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('web.expenses.index');
     Route::get('/expenses/create', [ExpenseController::class, 'create'])->name('web.expenses.create');
     Route::post('/expenses', [ExpenseController::class, 'store'])->name('web.expenses.store');

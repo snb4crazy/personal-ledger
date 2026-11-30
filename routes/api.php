@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ExpenseController;
+use App\Http\Controllers\Api\V1\ExpenseReportController;
 use App\Http\Controllers\Api\V1\GroupingController;
 use App\Http\Controllers\Api\V1\InventoryItemController;
 use App\Http\Controllers\Api\V1\ReceiptController;
@@ -39,5 +40,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('/reports/side-incomes', [SideIncomeReportController::class, 'show']);
         Route::get('/reports/side-incomes/pdf', [SideIncomeReportController::class, 'pdf']);
+        Route::get('/reports/expenses', [ExpenseReportController::class, 'show']);
+        Route::get('/reports/expenses/pdf', [ExpenseReportController::class, 'pdf']);
     });
 });
