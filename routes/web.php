@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Web\ExpenseController;
+use App\Http\Controllers\Web\GroupingController;
+use App\Http\Controllers\Web\InventoryController;
 use App\Http\Controllers\Web\SessionController;
 use App\Http\Controllers\Web\SideIncomeController;
 use App\Http\Controllers\Web\SideIncomeReportController;
@@ -17,6 +20,25 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
     Route::view('/portal', 'portal')->name('portal');
+    Route::get('/expenses', [ExpenseController::class, 'index'])->name('web.expenses.index');
+    Route::get('/expenses/create', [ExpenseController::class, 'create'])->name('web.expenses.create');
+    Route::post('/expenses', [ExpenseController::class, 'store'])->name('web.expenses.store');
+    Route::get('/expenses/{id}/edit', [ExpenseController::class, 'edit'])->name('web.expenses.edit');
+    Route::patch('/expenses/{id}', [ExpenseController::class, 'update'])->name('web.expenses.update');
+    Route::delete('/expenses/{id}', [ExpenseController::class, 'destroy'])->name('web.expenses.destroy');
+    Route::get('/expenses/{id}/receipt', [ExpenseController::class, 'receipt'])->name('web.expenses.receipt');
+    Route::post('/expenses/{id}/receipt', [ExpenseController::class, 'uploadReceipt'])->name('web.expenses.receipt.store');
+    Route::delete('/expenses/{id}/receipt', [ExpenseController::class, 'deleteReceipt'])->name('web.expenses.receipt.destroy');
+    Route::get('/expense-groups/{group}', [GroupingController::class, 'index'])->whereIn('group', ['categories', 'contexts'])->name('web.groups.index');
+    Route::post('/expense-groups/{group}', [GroupingController::class, 'store'])->whereIn('group', ['categories', 'contexts'])->name('web.groups.store');
+    Route::patch('/expense-groups/{group}/{id}', [GroupingController::class, 'update'])->whereIn('group', ['categories', 'contexts'])->name('web.groups.update');
+    Route::delete('/expense-groups/{group}/{id}', [GroupingController::class, 'destroy'])->whereIn('group', ['categories', 'contexts'])->name('web.groups.destroy');
+    Route::get('/inventory', [InventoryController::class, 'index'])->name('web.inventory.index');
+    Route::get('/inventory/create', [InventoryController::class, 'create'])->name('web.inventory.create');
+    Route::post('/inventory', [InventoryController::class, 'store'])->name('web.inventory.store');
+    Route::get('/inventory/{id}/edit', [InventoryController::class, 'edit'])->name('web.inventory.edit');
+    Route::patch('/inventory/{id}', [InventoryController::class, 'update'])->name('web.inventory.update');
+    Route::delete('/inventory/{id}', [InventoryController::class, 'destroy'])->name('web.inventory.destroy');
     Route::get('/reports/side-incomes', [SideIncomeReportController::class, 'show'])->name('reports.side-incomes');
     Route::get('/reports/side-incomes/pdf', [SideIncomeReportController::class, 'pdf'])->name('reports.side-incomes.pdf');
     Route::get('/side-incomes', [SideIncomeController::class, 'index'])->name('side-incomes.index');
