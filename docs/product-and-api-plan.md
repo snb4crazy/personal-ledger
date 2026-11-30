@@ -13,6 +13,8 @@ expense buys a durable item, and not every inventory item has a known expense.
 
 Build a versioned Laravel JSON API for a future Flutter client. Stage 1 is the
 backend only; the mobile flow below describes the client the API must support.
+See [todos and deliverables](todos-and-deliverables.md) for the proposed work
+sequence and decisions to confirm.
 
 ## Stage 1: MVP
 
@@ -22,7 +24,8 @@ backend only; the mobile flow below describes the client the API must support.
 2. Take a receipt photo or choose an existing image. A receipt is optional,
    so an expense can also be saved without one.
 3. Enter an amount and currency, choose a purchase date, and optionally select
-   an expense category and add a short note.
+   an expense category and add a short note. A proposed optional context would
+   also distinguish home, work, travel, or business expenses.
 4. Save the expense; later, view, edit, or delete it.
 
 The client supplies the purchase date as a calendar date, not a timestamp, so
@@ -35,7 +38,12 @@ receipt recognition, budgets, reports, and shared accounts are out of scope.
 | --- | --- |
 | User | Name, email, password; owns their categories and expenses. |
 | Expense category | Owner, name, timestamps. Names are unique per owner. Categories are for expenses, not a shared inventory taxonomy. |
-| Expense | Owner, optional category, amount, currency, purchase date, optional note, optional receipt image reference, timestamps. |
+| Expense context (proposed) | Owner, name, timestamps; a simple user-defined label such as Home or Travel. |
+| Expense | Owner, optional category, proposed optional context, amount, currency, purchase date, optional note, optional receipt image reference, timestamps. |
+
+Category describes what the expense is for, while context describes the part
+of life it belongs to. One optional context per expense is a starting proposal,
+not a committed model for businesses, trips, projects, or shared accounts.
 
 - Store money as a fixed-precision decimal, never a floating-point number.
   The proposed MVP supports positive amounts from `0.01` to `9999999999.99`,
@@ -48,7 +56,9 @@ receipt recognition, budgets, reports, and shared accounts are out of scope.
   uncategorize its expenses.
 - Store at most one receipt image per expense in private storage. Support JPEG
   and PNG, with a proposed maximum of 10 MB per image; validate the actual
-  file type and size on the server. Do not return storage paths or public URLs.
+  file type and size on the server. Store the original without resizing,
+  thumbnails, OCR, or metadata processing. Do not return storage paths or
+  public URLs.
 - Deleting or replacing a receipt, or deleting its expense, must also clean up
   the old stored image. Coordinate file and database operations so failures
   are surfaced and do not leave a successful response with inconsistent data.
@@ -68,6 +78,8 @@ Serve all production traffic over HTTPS.
 | GET | `/me` | Return the authenticated user. |
 | GET, POST | `/categories` | List or create the user's expense categories. |
 | GET, PATCH, DELETE | `/categories/{id}` | View, rename, or delete an unused category. |
+| GET, POST | `/contexts` | Proposed: list or create the user's contexts. |
+| GET, PATCH, DELETE | `/contexts/{id}` | Proposed: view, rename, or delete an unused context. |
 | GET, POST | `/expenses` | List or create the user's expenses. |
 | GET, PATCH, DELETE | `/expenses/{id}` | View, update, or delete an expense. |
 | GET, POST, DELETE | `/expenses/{id}/receipt` | Download, replace, or remove the receipt image. |
@@ -142,8 +154,9 @@ later rather than being built into the MVP.
 ## Decisions to confirm before implementation
 
 - Initial supported currencies and the default currency in the mobile client.
+- Whether a single optional context is enough for home, work, travel, and
+  business, and what should happen when a context is deleted.
 - Whether accounts need password recovery or email verification in the first
   release, rather than only before public launch.
-- Receipt size limit and whether images should be resized or stripped of
-  metadata before storage.
+- Receipt size limit; original images may contain embedded metadata.
 - The target deployment environment and private storage provider.
