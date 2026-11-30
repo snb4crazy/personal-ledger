@@ -310,6 +310,129 @@ Example response:
 }
 ```
 
+## Moving inventory
+
+| Method and path | Request and behavior | Success |
+| --- | --- | --- |
+| `POST /inventory/items/{id}/moves` | Move all or part of an owned item. | `201` with `data` object |
+| `GET /inventory/moves` | List the user's movement history; optional positive integer `page`. | `200`, paginated `data` array |
+
+For example:
+
+```json
+{"quantity":2,"to_location":"Home"}
+```
+
+`quantity` is required and must be an integer from 1 through the item's
+current quantity. `to_location` must be present: it is a string up to 255
+characters or `null` for unassigned, and must differ from the current
+location. Invalid requests return `422`, and another user's item returns
+`404`. Both endpoints require bearer authentication.
+
+The response contains the movement and both resulting item snapshots:
+
+```json
+{
+  "data": {
+    "move": {
+      "id": 9,
+      "source_item_id": 5,
+      "destination_item_id": 6,
+      "item_name": "Books",
+      "quantity": 2,
+      "from_location": "Office",
+      "to_location": "Home",
+      "method": "move",
+      "created_at": "2026-12-01T12:00:00.000000Z"
+    },
+    "source_item": {"id": 5, "quantity": 3},
+    "destination_item": {"id": 6, "quantity": 2}
+  }
+}
+```
+
+The example omits the other item fields; both item snapshots have the full
+shape of an inventory item. A full move keeps the same item ID and quantity
+in both snapshots. A partial move decreases the source quantity and creates a
+new destination item, copying all details including serial number and per-unit
+prices. Records are not merged, even if a matching destination already exists.
+After a move, refresh the inventory list; check copied details when units differ.
+Do not blindly retry after an ambiguous network failure: first refresh the
+item and history, since the first move may already have committed.
+
+History is ordered by descending ID, 15 records per page, with `links` and
+`meta` like other lists. It also records location changes made through item
+PATCH as `method: "edit"`; the recorded quantity is the resulting quantity
+if it was changed in the same update. Name and locations are snapshots;
+item IDs remain in history even after an item is deleted and may no longer
+be retrievable. History starts when this feature is installed and does not
+track quantity-only or other edits, so it is not a complete audit trail.
+
+## Inventory movement report
+
+| Method and path | Success |
+| --- | --- |
+| `GET /reports/inventory-moves` | `200` JSON report |
+| `GET /reports/inventory-moves/pdf` | `200` downloadable `application/pdf` bytes |
+
+Both routes require bearer authentication. `from` and `to` are inclusive
+recorded dates in `YYYY-MM-DD`; missing bounds default to January 1 and today
+respectively, in the server's configured timezone. The range applies to when
+the change was recorded, not a separately supplied move date. Invalid,
+empty or reversed dates return `422`, including when the other bound defaults.
+
+Optional filters are combined:
+
+| Parameter | Meaning |
+| --- | --- |
+| `item_name` | Exact item-name snapshot at the time of movement, up to 255 characters. |
+| `from_location`, `to_location` | Exact origin or destination snapshot, up to 255 characters. |
+| `from_unassigned`, `to_unassigned` | Set to `1` for an unassigned origin or destination, respectively; `0` or omission means no restriction. Cannot be combined with a nonempty location on the same side. |
+| `method` | `move` for the move action, or `edit` for a location change through item editing. Omit for both. |
+
+Blank optional text and method filters are ignored. Text comparisons follow
+the database's collation. Example response:
+
+```json
+{
+  "from": "2026-01-01",
+  "to": "2026-12-31",
+  "filters": {
+    "item_name": "Books",
+    "from_location": null,
+    "to_location": "Home",
+    "from_unassigned": true,
+    "to_unassigned": false,
+    "method": "move"
+  },
+  "movement_count": 1,
+  "units_moved": "2",
+  "entries": [
+    {
+      "id": 9,
+      "source_item_id": 5,
+      "destination_item_id": 6,
+      "item_name": "Books",
+      "quantity": 2,
+      "from_location": null,
+      "to_location": "Home",
+      "method": "move",
+      "created_at": "2026-12-01T12:00:00.000000Z"
+    }
+  ]
+}
+```
+
+Entries use the movement-history shape, ordered by recorded time then ID
+ascending, and include all matches without pagination. `units_moved` is an
+exact integer string summed across events; repeated moves of the same units
+are counted each time, so it is neither unique units nor current stock.
+History is based on snapshots and can include deleted items. Reports start
+with recorded history, not earlier activity, and load all matches into
+memory. Narrow large ranges and protect potentially sensitive downloads.
+Responses are marked private and `no-store`. The session-authenticated portal
+provides HTML and PDF with the same filters.
+
 ## Side income
 
 Side income is a separate, user-owned ledger; it has no relationship to
