@@ -254,16 +254,33 @@ or contexts. There are no inventory photos or expense links.
 | `PATCH /inventory/items/{id}` | Update a subset of fields. | `200` with `data` object |
 | `DELETE /inventory/items/{id}` | Delete an item. | `204`, no body |
 
-Create requires `name`, a nonempty string up to 255 characters. Optional
-`description` is a string up to 10,000 characters or `null`; optional
-`location` is free text up to 255 characters or `null`. PATCH leaves omitted
-fields unchanged and can clear optional fields with `null`. Items are ordered
+Create requires `name`; every other field is optional. PATCH leaves omitted
+fields unchanged and can clear nullable fields with `null`. Items are ordered
 by descending ID, 15 per page.
+
+| Field | Type and rules |
+| --- | --- |
+| `name` | Required nonempty string, maximum 255 characters. |
+| `quantity` | Integer from 1 to 2147483647; defaults to 1, including for existing items. Cannot be null. |
+| `purchase_price` | Nullable per-unit price as a string from `0.00` to `9999999999.99` with exactly two decimal places. |
+| `purchase_currency` | Nullable currency for purchase price: `EUR`, `USD`, `GBP`, `UAH`, or `PLN`. |
+| `current_value` | Nullable per-unit current value, same format and range as purchase price. |
+| `current_value_currency` | Nullable currency for current value, same allowed codes. |
+| `purchased_on`, `warranty_expires_on` | Nullable calendar dates in `YYYY-MM-DD` form. |
+| `description`, `notes` | Nullable strings, maximum 10,000 characters. |
+| `location`, `condition`, `brand`, `model`, `serial_number` | Nullable strings, maximum 255 characters; location and condition are free text. |
+
+Each price and its associated currency must either both be set or both be
+null, including after a PATCH. When an existing pair is set, either value can
+be updated alone; clear both together. Purchase and current-value currencies
+can differ. Prices use integer minor units on the server and decimal strings
+over the API; do not use floating-point arithmetic for totals. A quantity
+represents identical units; the API does not enforce serial-number uniqueness.
 
 Example creation request:
 
 ```json
-{"name":"Camera","description":"Mirrorless camera","location":"Office"}
+{"name":"Camera","description":"Mirrorless camera","quantity":1,"purchase_price":"1200.00","purchase_currency":"EUR","current_value":"850.00","current_value_currency":"EUR","location":"Office"}
 ```
 
 Example response:
@@ -275,6 +292,18 @@ Example response:
     "name": "Camera",
     "description": "Mirrorless camera",
     "location": "Office",
+    "quantity": 1,
+    "purchase_price": "1200.00",
+    "purchase_currency": "EUR",
+    "current_value": "850.00",
+    "current_value_currency": "EUR",
+    "purchased_on": null,
+    "condition": null,
+    "brand": null,
+    "model": null,
+    "serial_number": null,
+    "warranty_expires_on": null,
+    "notes": null,
     "created_at": "2026-11-30T12:00:00.000000Z",
     "updated_at": "2026-11-30T12:00:00.000000Z"
   }
