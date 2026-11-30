@@ -183,6 +183,23 @@ email or store attachments. Links and notes may contain sensitive personal
 information: use HTTPS and protect backups and access. Avoid storing gift-card
 redemption codes or secrets.
 
+## User portal and reports
+
+After running `composer install`, sign in at `/login` and open `/portal`.
+The portal links to side-income entry management and a received-income report.
+The report defaults to January 1 through today in the server's configured
+timezone; both dates are editable and inclusive. It lists all received entries
+in the period and totals each currency separately. Expected entries are not
+included, and amounts are not converted between currencies.
+
+Download a server-generated PDF from the report page. Authenticated Flutter
+clients can request JSON or PDF using the report endpoints in the
+[integration guide](docs/flutter-api-guide.md#received-side-income-report).
+Reports are not tax advice and do not determine taxable income or tax year.
+PDFs and JSON can contain sensitive notes and evidence links; store and share
+them carefully. These reports load the full matching period into memory, so
+use a narrower date range for large datasets.
+
 ## Production prerequisites
 
 This application has not been configured or verified for a particular hosting
