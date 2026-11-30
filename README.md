@@ -186,8 +186,14 @@ redemption codes or secrets.
 ## User portal and reports
 
 After running `composer install`, sign in at `/login` and open `/portal`.
-The portal links to side-income entry management and a received-income report.
-The report defaults to January 1 through today in the server's configured
+The portal provides browser management for expenses, expense categories and
+contexts, inventory items, and side-income entries. Expenses can be filtered
+by category, context, and inclusive purchase dates. Attach, download, replace,
+or remove an original JPEG or PNG receipt when managing an expense; the same
+size limit and private storage rules described above apply. Inventory remains
+independent of expenses and has no photos.
+
+The received-income report defaults to January 1 through today in the server's configured
 timezone; both dates are editable and inclusive. It lists all received entries
 in the period and totals each currency separately. Expected entries are not
 included, and amounts are not converted between currencies.
